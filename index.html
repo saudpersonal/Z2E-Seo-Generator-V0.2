@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Z2E - Neural Creator Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --cyan: #00f2ff;
+        --cyan-glow: rgba(0, 242, 255, 0.3);
+        --purple: #9333ea;
+        --emerald: #10b981;
+        --slate-950: #010409;
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      
+      * {
+        transition: all 0.5s var(--ease-out-expo);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html {
+        font-size: 14px;
+        scroll-behavior: smooth;
+      }
+      @media (min-width: 768px) { html { font-size: 16px; } }
+      @media (min-width: 1536px) { html { font-size: 18px; } }
+
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: var(--slate-950);
+        color: #fff;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        width: 100%;
+        min-height: 100vh;
+      }
+
+      /* NEURAL BACKGROUND NOISE */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        opacity: 0.03;
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      /* TACTICAL SCANLINES */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                    linear-gradient(90deg, rgba(255, 0, 0, 0.01), rgba(0, 255, 0, 0.005), rgba(0, 0, 255, 0.01));
+        background-size: 100% 4px, 3px 100%;
+        pointer-events: none;
+        z-index: 10000;
+        opacity: 0.12;
+      }
+      
+      .mono { font-family: 'JetBrains Mono', monospace; }
+
+      .glass {
+        background: rgba(8, 12, 24, 0.4);
+        backdrop-filter: blur(40px) saturate(180%);
+        -webkit-backdrop-filter: blur(40px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.05);
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 2rem;
+      }
+
+      .glow-shadow-cyan { box-shadow: 0 0 80px -20px var(--cyan-glow); }
+      
+      .gradient-text {
+        background: linear-gradient(135deg, #fff 30%, var(--cyan) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 15px rgba(0, 242, 255, 0.3));
+      }
+
+      .btn-futuristic {
+        background: #fff;
+        color: #000;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.3em;
+        border-radius: 9999px;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+      }
+
+      .btn-futuristic::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--cyan);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.6s var(--ease-out-expo);
+        z-index: -1;
+      }
+
+      .btn-futuristic:hover::before {
+        transform: scaleX(1);
+        transform-origin: left;
+      }
+
+      .btn-futuristic:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 30px 60px -15px rgba(0, 242, 255, 0.5);
+      }
+
+      .reveal {
+        animation: reveal 1.2s var(--ease-out-expo) forwards;
+        will-change: transform, opacity, filter;
+      }
+      @keyframes reveal {
+        from { opacity: 0; transform: translateY(40px) scale(0.97); filter: blur(15px); }
+        to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      }
+
+      .stagger-1 { animation-delay: 0.1s; }
+      .stagger-2 { animation-delay: 0.2s; }
+      .stagger-3 { animation-delay: 0.3s; }
+      .stagger-4 { animation-delay: 0.4s; }
+
+      .neural-grid {
+        background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0);
+        background-size: 50px 50px;
+      }
+
+      .animate-float-slow { animation: float-slow 15s ease-in-out infinite; }
+      @keyframes float-slow {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.95); }
+      }
+
+      .scan-beam {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: linear-gradient(to bottom, transparent, rgba(0, 242, 255, 0.05), transparent);
+        animation: scan-beam 4s linear infinite;
+        pointer-events: none;
+      }
+
+      @keyframes scan-beam {
+        0% { transform: translateY(-100%); }
+        100% { transform: translateY(1000%); }
+      }
+
+      .terminal-cursor {
+        display: inline-block;
+        width: 0.5em;
+        height: 1.1em;
+        background-color: var(--cyan);
+        animation: blink 1s step-end infinite;
+        vertical-align: middle;
+        margin-left: 0.2em;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+
+      /* Custom mobile fixes */
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+      /* Fluid Heading Scaling */
+      .heading-fluid { font-size: clamp(2.5rem, 8vw, 15rem); }
+      .subheading-fluid { font-size: clamp(1rem, 2.5vw, 3rem); }
+
+      /* Neon Border Glow */
+      .neon-border {
+        position: relative;
+      }
+      .neon-border::after {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        background: linear-gradient(45deg, transparent, var(--cyan), transparent);
+        border-radius: inherit;
+        z-index: -1;
+        opacity: 0.3;
+        transition: opacity 0.5s;
+      }
+      .neon-border:hover::after {
+        opacity: 0.8;
+      }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+        "react/": "https://esm.sh/react@^19.2.4/",
+        "react": "https://esm.sh/react@^19.2.4",
+        "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
+        "@google/genai": "https://esm.sh/@google/genai@^1.39.0",
+        "firebase/": "https://esm.sh/firebase@^12.8.0/"
+      }
+    }
+    </script>
+  <link rel="stylesheet" href="/index.css">
+</head>
+  <body class="neural-grid">
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
